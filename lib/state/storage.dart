@@ -51,7 +51,8 @@ class FileStorage implements AppStorage {
 class SecureSecrets implements SecretStore {
   const SecureSecrets();
 
-  static const _store = FlutterSecureStorage();
+  // On macOS the login keychain, not the data-protection one: that needs a signed app with a keychain group.
+  static const _store = FlutterSecureStorage(mOptions: MacOsOptions(usesDataProtectionKeychain: false));
 
   @override
   Future<String?> read(String key) => _store.read(key: key);

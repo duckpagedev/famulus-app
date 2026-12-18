@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Famulus
+GenericName=Agent control room
+Comment=What came in, what your Famulus agents did, what waits for you
+Exec=famulus
+Icon=com.duckpage.famulus
+Terminal=false
+Categories=Office;Network;
+Keywords=agent;assistant;approvals;
+StartupWMClass=famulus

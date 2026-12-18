@@ -43,6 +43,24 @@ flutter test
 FAMULUS_URL=http://127.0.0.1:3000 FAMULUS_PASSWORD_FILE=path/to/owner-password flutter test test/live_test.dart
 ```
 
+## Releases
+
+Publishing a GitHub release with a tag `v<version>` runs `.github/workflows/release.yml`. It builds the app on every platform and attaches the files to the release, with a `SHA256SUMS`:
+
+| Platform | Files |
+|---|---|
+| Linux x86_64, aarch64 | `Famulus-<version>-linux-<arch>.AppImage` and `.flatpak` (GNOME runtime) |
+| macOS | `Famulus-<version>-macos-universal.dmg` (Apple silicon and Intel) |
+| Windows x64, arm64 | `Famulus-<version>-windows-<arch>-setup.exe` (Inno Setup) and a portable `.zip` |
+
+Running the workflow by hand (Actions › Release › Run workflow) builds the same files as workflow artifacts, without releasing.
+
+The packaging lives next to each platform: `linux/packaging/`, `macos/packaging/` and `windows/packaging/`. The scripts run from the repository root after `flutter build <platform> --release`.
+
+Two limits for now:
+- **macOS:** the app is signed ad hoc and not notarized. The first launch needs right-click › Open, until a Developer ID certificate signs it. Until then it keeps tokens in the login keychain.
+- **AppImage:** it uses the system's GTK 3 and libsecret, which every desktop has. The Flatpak brings them in its runtime.
+
 ## Languages
 
 English and Italian, with Flutter's `gen-l10n`: `lib/l10n/app_en.arb` is the template, `app_it.arb` the Italian. The app follows the system language unless one is picked in Settings. What the agent writes is shown as it is, never translated.

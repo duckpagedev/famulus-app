@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.duckpage" "\0"
-            VALUE "FileDescription", "famulus_app" "\0"
+            VALUE "CompanyName", "duckpage" "\0"
+            VALUE "FileDescription", "Famulus" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "famulus_app" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.duckpage. All rights reserved." "\0"
-            VALUE "OriginalFilename", "famulus_app.exe" "\0"
-            VALUE "ProductName", "famulus_app" "\0"
+            VALUE "InternalName", "famulus" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 duckpage" "\0"
+            VALUE "OriginalFilename", "famulus.exe" "\0"
+            VALUE "ProductName", "Famulus" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
