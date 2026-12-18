@@ -30,6 +30,14 @@ flutter pub get        # also generates the translations
 flutter run -d linux   # or macos, windows
 ```
 
+On a Wayland desktop a window takes its icon from the application's `.desktop` file. To see it on a bundle
+built here, add the bundle to your applications (`--remove` takes it out again):
+
+```sh
+flutter build linux
+linux/packaging/install-local.sh
+```
+
 ## Tests
 
 ```sh
