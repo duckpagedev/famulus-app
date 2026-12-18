@@ -2,7 +2,7 @@
 # which brings GTK 3 and libsecret. Secrets go to the desktop's keyring through org.freedesktop.secrets.
 app-id: com.duckpage.famulus
 runtime: org.gnome.Platform
-runtime-version: '48'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: famulus
 finish-args:
