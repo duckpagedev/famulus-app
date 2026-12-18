@@ -63,7 +63,7 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter --version
       - run: flutter pub get
-      - run: flutter build linux --release --build-name="$VERSION" --build-number="${{ github.run_number }}"
+      - run: flutter build linux --release --build-name="$VERSION" --dart-define=FAMULUS_APP_VERSION="$VERSION" --build-number="${{ github.run_number }}"
       - run: linux/packaging/build-appimage.sh "$VERSION" dist
       - uses: actions/upload-artifact@v4
         with:
@@ -124,7 +124,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build macos --release --build-name="$VERSION" --build-number="${{ github.run_number }}"
+      - run: flutter build macos --release --build-name="$VERSION" --dart-define=FAMULUS_APP_VERSION="$VERSION" --build-number="${{ github.run_number }}"
       - run: macos/packaging/build-dmg.sh "$VERSION" dist
       - uses: actions/upload-artifact@v4
         with:
@@ -156,7 +156,7 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value "$env:RUNNER_TEMP\flutter\bin"
       - run: flutter --version
       - run: flutter pub get
-      - run: flutter build windows --release --build-name="$env:VERSION" --build-number="${{ github.run_number }}"
+      - run: flutter build windows --release --build-name="$env:VERSION" --dart-define=FAMULUS_APP_VERSION="$env:VERSION" --build-number="${{ github.run_number }}"
       - name: Installer and zip
         shell: pwsh
         run: |
