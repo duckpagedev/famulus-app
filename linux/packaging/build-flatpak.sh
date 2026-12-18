@@ -22,7 +22,8 @@ sed -e "s/@VERSION@/$VERSION/" -e "s/@DATE@/$(date -u +%F)/" linux/packaging/com
 
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user -y --noninteractive flathub org.flatpak.Builder "org.gnome.Platform//$RUNTIME" "org.gnome.Sdk//$RUNTIME"
-flatpak run org.flatpak.Builder --user --force-clean --disable-rofiles-fuse --repo=build/flatpak/repo \
+# In its sandbox the builder's own data folder is not the host's: point it at the user installation.
+flatpak run --env=FLATPAK_USER_DIR="$HOME/.local/share/flatpak" org.flatpak.Builder --user --force-clean --disable-rofiles-fuse --repo=build/flatpak/repo \
   build/flatpak/app "$SRC"/com.duckpage.famulus.yml
 flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo build/flatpak/repo \
   "$OUT/Famulus-$VERSION-linux-$ARCH.flatpak" com.duckpage.famulus
