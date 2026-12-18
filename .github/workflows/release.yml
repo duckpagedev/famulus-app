@@ -55,7 +55,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev \
-            libstdc++-12-dev file desktop-file-utils flatpak
+            libstdc++-12-dev file desktop-file-utils
       # The Flutter SDK from its git tag: the same way on x86_64 and aarch64.
       - name: Flutter
         run: |
@@ -65,10 +65,48 @@ jobs:
       - run: flutter pub get
       - run: flutter build linux --release --build-name="$VERSION" --build-number="${{ github.run_number }}"
       - run: linux/packaging/build-appimage.sh "$VERSION" dist
-      - run: linux/packaging/build-flatpak.sh "$VERSION" dist
       - uses: actions/upload-artifact@v4
         with:
           name: linux-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+      # The Flatpak is made from this same bundle, on a newer system (see the flatpak job). A tar keeps the modes.
+      - run: tar -C build/linux -cf linux-bundle.tar .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-linux-${{ matrix.arch }}
+          path: linux-bundle.tar
+          retention-days: 1
+
+  # flatpak-builder 1.4 (Ubuntu 24.04) composes the AppStream data with the SDK's own tools; the 22.04 one needs a
+  # tool the current GNOME SDKs no longer ship. The runtime brings its own libraries, so the host's age is no matter.
+  flatpak:
+    needs: [version, linux]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+      - uses: actions/download-artifact@v4
+        with:
+          name: bundle-linux-${{ matrix.arch }}
+      - run: mkdir -p build/linux && tar -C build/linux -xf linux-bundle.tar
+      - run: linux/packaging/build-flatpak.sh "$VERSION" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
 
@@ -136,7 +174,7 @@ jobs:
 
   publish:
     if: github.event_name == 'release'
-    needs: [linux, macos, windows]
+    needs: [linux, flatpak, macos, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
@@ -148,6 +186,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
+          rm -f dist/linux-bundle.tar
           ls -l dist
           (cd dist && sha256sum * > SHA256SUMS)
           gh release upload "$TAG" dist/* --clobber --repo "${{ github.repository }}"

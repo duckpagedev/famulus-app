@@ -1,8 +1,8 @@
 #!/bin/sh
 # Builds Famulus-<version>-linux-<arch>.flatpak from the Flutter release bundle.
 # Usage: build-flatpak.sh <version> [out-dir]. Run from the repository root after `flutter build linux --release`.
-# Needs flatpak. flatpak-builder comes from Flathub (org.flatpak.Builder): distribution builds are often too old for
-# the GNOME runtime. The runtime and SDK are installed for the user from Flathub.
+# Needs flatpak and flatpak-builder 1.4 or later (older ones call appstream-compose, which the GNOME SDKs no longer
+# have). The runtime and SDK are installed for the user from Flathub.
 set -eu
 VERSION=$1
 OUT=${2:-dist}
@@ -21,9 +21,8 @@ sed -e "s/@VERSION@/$VERSION/" -e "s/@DATE@/$(date -u +%F)/" linux/packaging/com
   > "$SRC"/com.duckpage.famulus.metainfo.xml
 
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user -y --noninteractive flathub org.flatpak.Builder "org.gnome.Platform//$RUNTIME" "org.gnome.Sdk//$RUNTIME"
-# In its sandbox the builder's own data folder is not the host's: point it at the user installation.
-flatpak run --env=FLATPAK_USER_DIR="$HOME/.local/share/flatpak" org.flatpak.Builder --user --force-clean --disable-rofiles-fuse --repo=build/flatpak/repo \
+flatpak install --user -y --noninteractive flathub "org.gnome.Platform//$RUNTIME" "org.gnome.Sdk//$RUNTIME"
+flatpak-builder --user --force-clean --disable-rofiles-fuse --repo=build/flatpak/repo \
   build/flatpak/app "$SRC"/com.duckpage.famulus.yml
 flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo build/flatpak/repo \
   "$OUT/Famulus-$VERSION-linux-$ARCH.flatpak" com.duckpage.famulus
