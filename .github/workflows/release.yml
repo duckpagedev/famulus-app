@@ -112,7 +112,8 @@ jobs:
 
   macos:
     needs: version
-    runs-on: macos-15
+    # The universal binary builds the same on Intel; the arm64 macOS runners are often out of capacity.
+    runs-on: macos-15-intel
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
